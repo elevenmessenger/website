@@ -19,7 +19,7 @@ permalink: /planet-scale/
   <h2>The unit: one process per space</h2>
   <p>
     Every space is its own operating-system process running its own copy of
-    the server — one static ~18&nbsp;MB binary with the web frontend, an
+    the server — one static ~47&nbsp;MB binary with the web frontend, an
     embedded SQLite engine, WebSockets, and automatic TLS compiled in. Its
     entire state is one database file of ciphertext. A whole running space —
     app, database, everything — costs about 23&nbsp;MB of memory.
@@ -91,10 +91,11 @@ permalink: /planet-scale/
     process, a database, or a noisy neighbour with anyone.
   </p>
   <p>
-    Today’s whole production fleet — every space, the router, all the
-    sibling services, and the AI helpers — measures about 550&nbsp;MB of
-    RAM at a load average of 0.21 on two small CPUs. We publish those
-    numbers and keep measuring as we grow.
+    When we last measured it, in July 2026, the whole production fleet
+    (every space, the router, all the sibling services, and the AI
+    helpers) used about 550&nbsp;MB of RAM at a load average of 0.21 on
+    two small CPUs. We publish those numbers and keep measuring as we
+    grow.
   </p>
 
   <h2>What it costs to run</h2>

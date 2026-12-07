@@ -1,7 +1,7 @@
 ---
 layout: base.njk
 title: How the security model works
-description: Eleven’s end-to-end encryption, explained honestly — what the server can and can’t see, and the trade-offs we’ve made.
+description: Eleven’s end-to-end encryption, explained honestly. What the server can and can’t see, the trade-offs we’ve made, and the move to post-quantum keys.
 permalink: /security/
 ---
 
@@ -10,117 +10,160 @@ permalink: /security/
   <p class="updated">Written to be checked, not taken on faith.</p>
 
   <p>
-    The rule is simple: if the server is ever compromised, the attacker
+    The rule is simple: if our servers are ever broken into, the attacker
     gets nothing worth having. Everything below follows from that.
   </p>
 
   <ul class="stats" aria-label="Security facts">
-    <li><span class="stat-n">0</span><span class="stat-l">passwords stored — none exist anywhere in the system</span></li>
+    <li><span class="stat-n">0</span><span class="stat-l">passwords stored, anywhere</span></li>
     <li><span class="stat-n">0</span><span class="stat-l">phone numbers or emails needed to chat</span></li>
-    <li><span class="stat-n">0</span><span class="stat-l">trackers or analytics, first- or third-party</span></li>
+    <li><span class="stat-n">0</span><span class="stat-l">trackers or analytics</span></li>
     <li><span class="stat-n">0</span><span class="stat-l">messages our servers can read</span></li>
   </ul>
 
   <h2>Your device holds the keys</h2>
   <p>
-    When you join a chat, your device generates a keypair (ECDH P-256).
-    The public half goes on the chat’s member list. The private half never
-    leaves your device. There’s no password to steal, because there’s no
-    password. Your device is your identity.
+    When you join, your device makes a pair of keys. The public half goes
+    on the member list. The private half never leaves your devices. There’s
+    no password to steal, because there’s no password.
   </p>
 
   <h2>Every chat has its own key</h2>
   <p>
-    Each conversation, group or DM, gets its own AES-256 key. That key is
-    wrapped (encrypted) separately to every member’s public key, and the
-    server only ever stores the wrapped copies, which it can’t open.
-    Membership is the boundary, and cryptography enforces it, not a
-    server setting.
+    Each conversation, group or one-to-one, gets its own key. That key is
+    locked separately to every member’s public key, and the server only
+    ever stores the locked copies, which it can’t open. Who can read a chat
+    is decided by cryptography, not by a server setting.
   </p>
   <p>
-    Your device encrypts every message before it’s sent: text,
-    attachments, file names, even the sender’s name carried inside the
-    message. Display names on the member list are sealed too, under a key
-    only members hold. The server just stores and relays ciphertext it
-    can’t read. Push notifications arrive encrypted as well, and get
-    decrypted on your device.
+    Your device encrypts everything before it’s sent: the text, photos and
+    files, their names, even the sender’s name. Names on the member list
+    are sealed too. Push notifications arrive encrypted and unlock on your
+    device.
   </p>
 
   <h2>Invites don’t leak</h2>
   <p>
     An invite link carries a one-time secret after the <code>#</code> in
-    the URL. Browsers never send that part to any server. It exists to
-    bootstrap your keys locally, then it’s spent. The admin credential
-    only manages the member list — it can’t decrypt anything.
+    the address. Browsers never send that part to any server. It sets up
+    your keys on your device, then it’s spent. The admin of a space can
+    manage who’s in it, but can’t read anything.
   </p>
+
+  <h2 id="post-quantum">Ready for quantum computers</h2>
+  <p>
+    The messages themselves are encrypted with AES-256, which already holds
+    up against quantum computers. The weak spot is the step before that:
+    how each chat’s key is locked to each member. Today that uses
+    elliptic-curve cryptography (P-256), the standard almost every
+    messenger uses. A large enough quantum computer could break it, and
+    someone could copy encrypted data today and wait for that day.
+  </p>
+  <p>
+    So we’re moving every key to a hybrid lock: a classical half and a
+    post-quantum half, built on ML-KEM, the post-quantum standard NIST
+    published in 2024. Opening it means breaking both. Where it stands:
+  </p>
+  <ol class="charter">
+    <li>
+      <h3>The groundwork <span class="state live">Built</span></h3>
+      <p>
+        The server can hold each member’s post-quantum public key, and every
+        way of moving your keys to a new device carries the post-quantum
+        half too, on the web, Mac and iPhone.
+      </p>
+    </li>
+    <li>
+      <h3>New keys locked both ways <span class="state">Building</span></h3>
+      <p>
+        Devices make a post-quantum key alongside the one they have, and
+        new chat keys are locked with the hybrid. We’re building on a
+        hybrid design going through the IETF, the body that standardises
+        internet protocols, rather than inventing our own.
+      </p>
+    </li>
+    <li>
+      <h3>Existing chats re-locked <span class="state">Next</span></h3>
+      <p>
+        Once every member has a post-quantum key, older chat keys are locked
+        again the new way, so yesterday’s data is covered too.
+      </p>
+    </li>
+  </ol>
 
   <h2>What the server has to see</h2>
   <p>
-    To actually deliver messages, the server needs some information.
-    We’d rather say what, plainly:
+    To deliver messages, the server needs a little information. Here it
+    is, plainly:
   </p>
   <ul>
     <li>
-      <strong>Who’s in a chat with whom.</strong> It routes messages to
-      members, so it knows each chat’s membership — as keys, not names.
+      <strong>Who’s in a chat together.</strong> It routes messages to
+      members, so it knows each chat’s members, as keys rather than names.
     </li>
     <li>
       <strong>When, and how much.</strong> Message timing and sizes are
-      visible in transit, as they are for any messenger.
+      visible, as they are for any messenger.
     </li>
     <li>
       <strong>A posted link, if previews are on.</strong> The server
-      fetches a URL you post, once, to build the preview card. It sees
-      that URL and nothing else in the message. This is the one
-      deliberate exception, and you can turn it off.
+      fetches a link you post, once, to build the preview card. It sees
+      that address and nothing else in the message. You can turn this off.
     </li>
   </ul>
   <p>
-    So if the database were ever stolen, it would show that keys talk to
-    keys. It wouldn’t show a name, and it wouldn’t show a single word
-    anyone actually said.
+    So a stolen database would show that keys talk to keys. It wouldn’t
+    show a name, or a single word anyone said.
   </p>
 
   <h2>The honest limits</h2>
-  <p>Every security model has edges. Ours:</p>
   <ul>
     <li>
       <strong>Removing someone doesn’t un-share the past.</strong> A
-      removed member stops getting new messages, but a key they already
-      held isn’t clawed back.
+      removed member stops getting new messages, but can keep what they
+      already had.
     </li>
     <li>
       <strong>Your keys are yours to keep.</strong> Saving your sign-in
-      takes one tap, and then any device can let you back in. Skip it,
-      lose your only device, and your keys are gone along with any
-      history only you could read. We can’t recover it. We never had it.
+      takes one tap, and then any device can let you back in. Skip it and
+      lose your only device, and your history goes with it. We can’t
+      recover it, because we never had it.
     </li>
     <li>
-      <strong>Key hand-out still trusts the server — but no longer
-      quietly.</strong> Public keys are handed out by the server, and
-      full out-of-band verification is still to come. What’s already
-      shipped narrows the gap: every key hand-out is committed to a
-      signed, append-only history that members’ devices cross-check with
-      each other, and invite links cryptographically pin the invited
-      person’s first key — so a swapped key is no longer silent; it
-      raises an alarm in the app. The last piece — a public log that
-      every device checks every key against — is designed and being
-      built.
+      <strong>Key hand-out still leans on the server.</strong> The server
+      hands out members’ public keys. Every hand-out is recorded in a
+      signed history that members’ devices cross-check, and invite links
+      pin the new member’s first key, so a swapped key raises an alarm in
+      the app. The last piece, a public log every device checks keys
+      against, is designed and being built.
+    </li>
+    <li>
+      <strong>One key per chat.</strong> A chat’s key doesn’t change with
+      every message, so anyone who somehow got hold of it could read that
+      chat’s past messages too. Apps like Signal change keys constantly to
+      limit this. It’s a trade-off we made so history works on every device
+      you sign in on.
+    </li>
+    <li>
+      <strong>In a browser, the code comes from the server.</strong> Each
+      time you open Eleven in a browser, the app is loaded from the server,
+      so a server that had been taken over could in principle send altered
+      code. The Mac and iPhone apps are signed builds installed on your
+      device, so they don’t share this gap.
     </li>
   </ul>
 
   <h2>Check our work</h2>
   <p>
-    All of this runs in the open — plain, readable code on your device,
-    not hidden behind an API. It’s audited by the latest AI models too,
-    including security review by Claude&nbsp;Fable. If something
-    here doesn’t match what the code actually does, tell us:
+    The code that protects your messages runs on your device as plain,
+    readable code, so anyone can check it does what this page says. If it
+    doesn’t, tell us:
     <a href="mailto:team@elevenmessenger.com">team@elevenmessenger.com</a>.
   </p>
 
   <p class="fine">
-    For what data is handled and kept, see <a href="/privacy/">Privacy</a>.
-    For the full technical picture — ciphers, key wrapping, what a stolen
-    database yields — see <a href="/nerds/">the nerdy stuff</a>.
+    What data is handled and kept: <a href="/privacy/">Privacy</a>. The
+    ciphers, key formats and what a stolen database yields:
+    <a href="/nerds/">the nerdy stuff</a>.
   </p>
 </section>
