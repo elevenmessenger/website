@@ -1,0 +1,47 @@
+---
+layout: base.njk
+title: Request an invite
+description: "Eleven spaces are invite-only for now. Tell us where to reach you and we’ll send an invite when there’s room."
+permalink: /request-invite/
+---
+
+<section class="hero">
+  <h1>Request an invite</h1>
+  <p class="lede">
+    Spaces are invite-only while we grow. Tell us where to reach you and
+    we’ll send you an invite when there’s room.
+  </p>
+</section>
+
+<section>
+  <form class="invite-form" method="post" action="https://home.elevenmessenger.com/api/request-invite">
+    <label for="ri-email">Email address</label>
+    <input id="ri-email" name="email" type="email" autocomplete="email" required />
+
+    <label for="ri-name">Your name <span class="optional">(optional)</span></label>
+    <input id="ri-name" name="name" type="text" autocomplete="name" />
+
+    <fieldset>
+      <legend>Who’s it for?</legend>
+      <label class="choice"><input type="radio" name="kind" value="team" checked /> <span>A small team</span></label>
+      <label class="choice"><input type="radio" name="kind" value="community" /> <span>A community or club</span></label>
+      <label class="choice"><input type="radio" name="kind" value="family" /> <span>A family</span></label>
+      <label class="choice"><input type="radio" name="kind" value="other" /> <span>Something else</span></label>
+    </fieldset>
+
+    <div class="hp" aria-hidden="true">
+      <label for="ri-website">Leave this empty</label>
+      <input id="ri-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Request an invite</button>
+  </form>
+  <p class="fine">
+    Next, you’ll confirm your address on a page from Correomona, the
+    mailing list service we use. We only email you about your invite, and
+    you can stop at any time.
+  </p>
+  <p class="fine" style="margin-top: 0.75rem">
+    Already have an invite link? Just open it. It works in any browser.
+  </p>
+</section>
