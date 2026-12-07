@@ -1,0 +1,5 @@
+# Carloku static-app rules (Netlify _redirects format; the edge never serves
+# this file). www is an alias of the apex: one canonical host.
+https://www.elevenmessenger.com/*  https://elevenmessenger.com/:splat  301!
+# Anything the tree doesn't have gets the site's own not-found page.
+/*  /404.html  404
