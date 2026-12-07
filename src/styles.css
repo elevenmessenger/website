@@ -849,3 +849,7 @@ table.compare .us {
   height: 1px;
   overflow: hidden;
 }
+/* One plan on its own reads as the price, not as half of a comparison. */
+.plans:has(> .plan:only-child) {
+  grid-template-columns: minmax(0, 28rem);
+}
