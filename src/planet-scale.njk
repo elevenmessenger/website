@@ -2,7 +2,7 @@
 layout: base.njk
 title: Planet-scale, one small space at a time
 htmlTitle: Planet-scale · Eleven
-description: "Eleven’s deployment architecture in detail: one process per space, a thin router, scale-to-zero hibernation into object storage, and a path to billions of members."
+description: "Eleven’s deployment architecture in detail: one process per space, a platform that routes and wakes them, scale-to-zero hibernation into object storage, and a path to billions of members."
 permalink: /planet-scale/
 ---
 
@@ -32,20 +32,19 @@ permalink: /planet-scale/
     the software, which keeps deployment boring.
   </p>
 
-  <h2>The glue: a thin router</h2>
+  <h2>The glue: a platform built for this shape</h2>
   <p>
-    In front of the instances sits a deliberately thin router: it terminates
-    TLS (certificates issue themselves via Let’s Encrypt, including a
-    wildcard for instant new spaces) and proxies each hostname to its
-    instance over a local unix socket. That’s the whole job. Since message
-    bodies are <a href="/security/">already ciphertext</a>, the router sees
-    exactly what the instances see: nothing readable.
+    Spaces run on Carloku, a hosting platform built around the same idea:
+    lots of small, isolated apps that sleep when nobody is using them. It
+    sends each address to its space, looks after the certificates, and
+    wakes sleeping spaces when someone arrives. Since message bodies are
+    <a href="/security/">already ciphertext</a>, the platform sees exactly
+    what the spaces see: nothing readable.
   </p>
   <p>
-    No Kubernetes, no service mesh, no sidecar fleet, no observability tier
-    burning a node pool. The "control plane" is a few small, single-purpose
-    programs (a provisioner that creates spaces, an activator that wakes
-    them), each of which is the same order of size as an instance.
+    No Kubernetes, no service mesh, no observability tier burning a node
+    pool. Creating a space, waking one, and rolling out a release are
+    platform jobs, done the same way for every space.
   </p>
 
   <h2>The trick: sleep as a first-class state</h2>
@@ -59,22 +58,21 @@ permalink: /planet-scale/
   </p>
   <p>
     The first request to a sleeping space (a message, a member opening the
-    app) wakes it: the router holds the request, the activator restores
-    state and starts the process, and the answer arrives about a second
-    later. A single-writer lease in object storage guarantees that exactly
-    one live process ever owns a space’s state, so waking and sleeping are
-    safe to race.
+    app) wakes it: the platform holds the request, restores state and
+    starts the process, and the answer arrives about a second later. A
+    single-writer lease in object storage guarantees that exactly one live
+    process ever owns a space’s state, so waking and sleeping are safe to
+    race.
   </p>
 
   <h2>Deploys: versioned, boring, reversible</h2>
   <p>
-    Instances run side-by-side versions of the binary. A new release
-    canaries on one instance while the rest hold; then the fleet rolls one
-    instance at a time, health-checked, with automatic rollback on failure.
-    A swap drains in-flight requests while the router briefly holds new
-    ones, so members see nothing. Self-hosted boxes follow the same signed
-    release feed on the channel they choose. You can watch versions roll
-    across the live fleet on
+    Each space runs a pinned version of the binary, so a new release can
+    roll across spaces one at a time, health-checked, and a bad one rolls
+    back. A swap drains in-flight requests while new ones briefly wait, so
+    members see nothing. Self-hosted boxes follow the same signed release
+    feed on the channel they choose. You can watch versions roll across
+    the live fleet on
     <a href="https://status.elevenmessenger.com">the status page</a>.
   </p>
 
