@@ -332,14 +332,34 @@ section h2 {
   font-weight: 550;
 }
 
-/* ---- feature cards ---- */
+/* ---- feature cards ----
+   Column counts are explicit, chosen from the number of cards, so a row is
+   never left half full: auto-fit put 6 cards in a 4 + 2 shape on wide
+   screens. 3, 6 and 9 cards take three columns; 2 and 4 take two. Keep
+   lists to those counts. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   padding: 0;
   margin: 0;
   list-style: none;
+}
+.cards:has(> li:last-child:nth-child(2)),
+.cards:has(> li:last-child:nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 56rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 38rem) {
+  .cards,
+  .cards:has(> li:last-child:nth-child(2)),
+  .cards:has(> li:last-child:nth-child(4)) {
+    grid-template-columns: 1fr;
+  }
 }
 .cards li,
 .get-card,
@@ -386,7 +406,8 @@ section h2 {
 /* ---- audience links (home, under the collage) ---- */
 .audiences {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  /* Explicit, like .cards: three across, so 3 and 9 links fill their rows. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin: 3rem 0 1rem;
 }
@@ -445,6 +466,16 @@ a.audience .go {
 /* The punchline (Enterprise) sits shotgun beside the primary. */
 .audiences-tiered a.audience-primary + a.audience-aside {
   grid-column: span 2;
+}
+@media (max-width: 56rem) {
+  .audiences {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 38rem) {
+  .audiences {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 56rem) {
   .audiences-tiered {
@@ -554,6 +585,9 @@ table.compare .us {
 .get h2 {
   margin-bottom: 2.75rem;
 }
+.get h2:has(+ .section-sub) {
+  margin-bottom: 0.75rem;
+}
 .get-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
@@ -578,10 +612,12 @@ table.compare .us {
   margin-top: 1.25rem;
 }
 
-/* ---- stat tiles ---- */
+/* ---- stat tiles ----
+   Two columns, so four tiles sit 2 x 2 in a prose column instead of
+   wrapping 3 + 1; three tiles get a row of their own. */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   padding: 0;
   margin: 1.5rem 0;
@@ -745,4 +781,7 @@ table.compare .us {
 }
 .collage > * {
   flex: none;
+}
+.stats:has(> li:last-child:nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }

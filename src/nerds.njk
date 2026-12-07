@@ -2,7 +2,7 @@
 layout: base.njk
 title: The nerdy stuff
 htmlTitle: The nerdy stuff · Eleven
-description: ECDH P-256, per-thread AES-256-GCM, one 18 MB static binary per space, scale-to-zero hibernation into object storage. The whole design, for people who want the details.
+description: ECDH P-256 moving to a post-quantum hybrid, per-thread AES-256-GCM, one static binary per space, scale-to-zero hibernation into object storage. The whole design, for people who want the details.
 permalink: /nerds/
 ---
 
@@ -69,6 +69,18 @@ permalink: /nerds/
       key. Only its hash is stored.
     </li>
     <li>
+      <strong>Post-quantum, in progress:</strong> AES-256-GCM is already
+      fine against quantum attackers; the exposure is the P-256 ECIES wrap
+      (harvest now, decrypt later). Every wrap is moving to a hybrid, HPKE
+      with X-Wing (ML-KEM-768 + X25519), so an attacker needs both the
+      lattice and the curve. Built: server storage for members’ ML-KEM
+      public keys, and the seed rides every credential hand-off on web,
+      Mac and iPhone. Next: devices mint seeds and new wraps go hybrid,
+      then existing wraps are re-sealed. Readers dispatch on a version
+      byte, so no schema change marks the migration.
+      <a href="/security/#post-quantum">Status in plain words</a>.
+    </li>
+    <li>
       <strong>Tamper-evident history:</strong> every write — messages and
       key hand-outs alike — is journaled under chained, signed Merkle
       checkpoints (RFC 6962-style). Members’ devices gossip the chain
@@ -107,7 +119,7 @@ permalink: /nerds/
   <h2>The deployment model</h2>
   <p>
     This is the part we think is novel — not any one piece, but the
-    combination: one static ~18&nbsp;MB binary; one isolated process
+    combination: one static ~47&nbsp;MB binary; one isolated process
     and database per space; a thin TLS router over unix sockets;
     scale-to-zero hibernation into object storage with a single-writer
     lease; versioned side-by-side deploys with automatic rollback. Full detail, including the arithmetic for scaling to billions of
@@ -133,17 +145,15 @@ permalink: /nerds/
   </p>
 
   <h2>By the numbers</h2>
-  <ul class="stats" aria-label="Engineering figures, as of July 2026">
-    <li><span class="stat-n">~44k</span><span class="stat-l">lines of code, total — web, server, native apps, helpers</span></li>
-    <li><span class="stat-n">18 MB</span><span class="stat-l">the entire server, one static file</span></li>
-    <li><span class="stat-n">~23 MB</span><span class="stat-l">RAM for a whole running space — app, database, frontend</span></li>
-    <li><span class="stat-n">1.3 MB</span><span class="stat-l">the iPhone app download</span></li>
-    <li><span class="stat-n">2.2 MB</span><span class="stat-l">the Mac app download</span></li>
-    <li><span class="stat-n">0.21</span><span class="stat-l">load average of the whole production fleet on 2 vCPUs</span></li>
+  <ul class="stats" aria-label="Engineering figures">
+    <li><span class="stat-n">~280k</span><span class="stat-l">lines of code, tests included: web, server, native apps, helpers</span></li>
+    <li><span class="stat-n">~47 MB</span><span class="stat-l">the entire server, one static file</span></li>
+    <li><span class="stat-n">~23 MB</span><span class="stat-l">RAM for a whole running space: app, database, frontend</span></li>
+    <li><span class="stat-n">31 MB</span><span class="stat-l">the Mac app download</span></li>
   </ul>
   <p class="fine">
-    Hand-measured on the production fleet, July 2026. They drift a little
-    every release; treat each as &ldquo;about&rdquo;.
+    Code and file sizes measured December 2026, memory per space July 2026.
+    They drift a little every release; treat each as &ldquo;about&rdquo;.
   </p>
 
   <h2>Against the privacy specialists</h2>
