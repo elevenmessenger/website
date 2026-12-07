@@ -1,7 +1,7 @@
 # Eleven Messenger — website
 
 The marketing site for [Eleven Messenger](https://elevenmessenger.com), built
-with [Eleventy](https://www.11ty.dev/) and deployed to GitHub Pages.
+with [Eleventy](https://www.11ty.dev/) and served by Carloku.
 
 ## Develop
 
@@ -31,29 +31,34 @@ npm run build   # build to ./_site
 
 ## Deploy
 
-The site is built **locally** and published to the `gh-pages` branch, which
-GitHub Pages serves directly (Pages "deploy from a branch" — **no GitHub
-Actions**). From a clean checkout on `main`:
+The site is a static app on Carloku: `eleven-website` on the `eleven`
+account, served from every Carloku edge. From a clean checkout on `main`:
 
 ```sh
 ./deploy.sh
 ```
 
-That runs `npx @11ty/eleventy` (→ `_site`, with `src/CNAME` and
-`src/infrastructure/` passed through), adds `.nojekyll`, and force-pushes the
-built output to `gh-pages`. The custom domain and HTTPS persist because `CNAME`
-rides in the build. Live within about a minute.
+That runs `npm ci` and `npx @11ty/eleventy` (→ `_site`), then
+`carlos deploy --kind static`, which ships the build, promotes it and waits
+until the site serves it (every response carries `X-Carlos-Version: <sha>`).
+Undo a bad deploy with `carlos rollback --account eleven --app eleven-website`.
 
 Notes:
 
-- `main` holds the **source**; `gh-pages` holds the **built output** and is
-  overwritten by `deploy.sh` each time — never edit it by hand.
+- `src/_redirects` is read by the edge, never served: it folds
+  `www.elevenmessenger.com` into the apex and serves `404.html` for anything
+  the build doesn't have.
+- Page views and visitors are counted at the edge (`carlos analytics
+  --account eleven --app eleven-website`): no cookies, no scripts, a daily
+  salted visitor hash. The privacy page says so.
+- DNS (DNSimple): the apex is an `ALIAS` to `edge.oncarlos.com` and `www` a
+  `CNAME` to it, so both get Carloku's nearest healthy edge. There is no
+  IPv6 yet (requested on the platform as carlos/platform#1775).
 - The planet-scale guide under `src/infrastructure/` is mirrored from
   [`elevenmessenger/messenger`](https://github.com/elevenmessenger/messenger)
   (`docs/planet-scale-guide/`, the real source). Refresh it before deploying
   with that repo's `tools/sync-guide-to-website.sh <this-checkout>`, commit the
   change to `main`, then run `./deploy.sh`.
-- Why local instead of an Actions workflow: the old `deploy.yml` (and the
-  messenger repo's guide-sync workflow) are **disabled** — building locally
-  removes the dependency on GitHub Actions entirely. `deploy.yml` is kept in the
-  tree, disabled, as the record of the previous approach.
+- `deploy-gh-pages.sh` is the old GitHub Pages path, kept only while DNS can
+  still be rolled back to Pages. Delete it, `src/CNAME` and the `gh-pages`
+  branch once the Carloku move has soaked.
