@@ -2,7 +2,7 @@
 layout: base.njk
 title: Planet-scale, one small space at a time
 htmlTitle: Planet-scale · Eleven
-description: Eleven’s deployment architecture in detail — one process per space, a thin router, scale-to-zero hibernation into object storage, and a path to billions of members.
+description: "Eleven’s deployment architecture in detail: one process per space, a thin router, scale-to-zero hibernation into object storage, and a path to billions of members."
 permalink: /planet-scale/
 ---
 
@@ -19,10 +19,10 @@ permalink: /planet-scale/
   <h2>The unit: one process per space</h2>
   <p>
     Every space is its own operating-system process running its own copy of
-    the server — one static ~47&nbsp;MB binary with the web frontend, an
+    the server: one static ~47&nbsp;MB binary with the web frontend, an
     embedded SQLite engine, WebSockets, and automatic TLS compiled in. Its
-    entire state is one database file of ciphertext. A whole running space —
-    app, database, everything — costs about 23&nbsp;MB of memory.
+    entire state is one database file of ciphertext. A whole running space
+    (app, database, everything) costs about 23&nbsp;MB of memory.
   </p>
   <p>
     Isolation is a process boundary the kernel enforces, not a
@@ -44,22 +44,22 @@ permalink: /planet-scale/
   <p>
     No Kubernetes, no service mesh, no sidecar fleet, no observability tier
     burning a node pool. The "control plane" is a few small, single-purpose
-    programs — a provisioner that creates spaces, an activator that wakes
-    them — each of which is the same order of size as an instance.
+    programs (a provisioner that creates spaces, an activator that wakes
+    them), each of which is the same order of size as an instance.
   </p>
 
   <h2>The trick: sleep as a first-class state</h2>
   <p>
-    Group chats are bursty — quiet most of the day, alive at dinner time. So
+    Group chats are bursty: quiet most of the day, alive at dinner time. So
     an idle space doesn’t idle: its state streams continuously into object
     storage (as the ciphertext it already is), and after enough quiet its
     process simply exits. Zero memory, zero CPU. The space’s cost while
-    asleep is a few megabytes of storage — a space’s entire encrypted
+    asleep is a few megabytes of storage. A space’s entire encrypted
     history is typically 1&ndash;16&nbsp;MB.
   </p>
   <p>
-    The first request to a sleeping space — a message, a member opening the
-    app — wakes it: the router holds the request, the activator restores
+    The first request to a sleeping space (a message, a member opening the
+    app) wakes it: the router holds the request, the activator restores
     state and starts the process, and the answer arrives about a second
     later. A single-writer lease in object storage guarantees that exactly
     one live process ever owns a space’s state, so waking and sleeping are
@@ -73,7 +73,7 @@ permalink: /planet-scale/
     instance at a time, health-checked, with automatic rollback on failure.
     A swap drains in-flight requests while the router briefly holds new
     ones, so members see nothing. Self-hosted boxes follow the same signed
-    release feed on the channel they choose — you can watch versions roll
+    release feed on the channel they choose. You can watch versions roll
     across the live fleet on
     <a href="https://status.elevenmessenger.com">the status page</a>.
   </p>
@@ -84,7 +84,7 @@ permalink: /planet-scale/
     only ~5&ndash;20% of spaces are awake. Projected at a million spaces
     (~10&nbsp;million members): roughly 100,000 warm processes &times;
     ~25&nbsp;MB &asymp; 2.5&nbsp;TB of active RAM, around a thousand
-    provisioned vCPUs, ~15&nbsp;TB of parked ciphertext — a handful of
+    provisioned vCPUs, ~15&nbsp;TB of parked ciphertext: a handful of
     racks, not a data centre. Nothing about the model changes between ten
     spaces and a million; there’s just more of the same small thing. The
     experience never degrades with scale, because your space never shares a
