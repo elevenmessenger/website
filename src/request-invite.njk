@@ -14,7 +14,7 @@ permalink: /request-invite/
 </section>
 
 <section>
-  <form class="invite-form" method="post" action="https://home.elevenmessenger.com/api/request-invite">
+  <form class="invite-form" data-busy method="post" action="https://home.elevenmessenger.com/api/request-invite">
     <label for="ri-email">Email address</label>
     <input id="ri-email" name="email" type="email" autocomplete="email" required />
 
@@ -45,3 +45,5 @@ permalink: /request-invite/
     Already have an invite link? Just open it. It works in any browser.
   </p>
 </section>
+
+<script type="module" src="/busy-form.js"></script>
