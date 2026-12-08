@@ -853,3 +853,33 @@ table.compare .us {
 .plans:has(> .plan:only-child) {
   grid-template-columns: minmax(0, 28rem);
 }
+
+/* Busy button: the label stays in the accessibility tree (transparent, not
+   removed) while a ring spins in its place. */
+.btn.is-busy {
+  position: relative;
+  color: transparent;
+  pointer-events: none;
+}
+.btn.is-busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent-ink);
+  border-right-color: transparent;
+  animation: btn-spin 0.7s linear infinite;
+}
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.is-busy::after {
+    animation: none;
+    border-right-color: var(--accent-ink);
+    opacity: 0.6;
+  }
+}
